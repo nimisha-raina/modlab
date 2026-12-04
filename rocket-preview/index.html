@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: skip option · Balloon to Moon</title>
+<meta name="theme-color" content="#0b1724">
+<style>
+:root{--bg:#0b1724;--navy:#132534;--tile:#1e3446;--tileh:#27445a;--line:#324859;--mint:#86e2c4;--text:#ecf2f6;--muted:#9fb3c2;--red:#f07878}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1200px;margin:0 auto;padding:18px 16px 10px}
+h1{font-size:clamp(18px,2.4vw,26px);margin:0 0 4px;font-weight:700}
+header p{margin:0;color:var(--muted);font-size:14px}
+.crumb{font-size:12px!important;letter-spacing:.06em;margin-bottom:8px!important}.crumb a{color:var(--mint);text-decoration:none;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:0 16px 24px}
+#player{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;width:100%}
+#player:fullscreen{border-radius:0}
+video{width:100%;height:100%;display:block;background:#000}
+#dim{position:absolute;inset:0;background:rgba(8,20,32,.42);opacity:0;pointer-events:none;transition:opacity .3s}
+#player.asking #dim{opacity:1}
+#big{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;background:rgba(134,226,196,.92);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#big svg{width:34px;height:34px;margin-left:5px}
+#panel{position:absolute;top:2.2%;right:1.3%;width:min(36%,470px);max-height:86%;display:none;flex-direction:column;background:rgba(19,37,52,.97);border-radius:14px;border-top:5px solid var(--mint);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:clamp(12px,1.35vw,18px)}
+#player.asking #panel{display:flex}
+#panel .hd{padding:.9em 1.3em .7em;font-weight:600;font-size:1.1em;border-bottom:1px solid var(--line)}
+#panel .bd{padding:.9em 1.3em;overflow:auto}
+#qtext{font-weight:700;font-size:1.08em;line-height:1.35;margin:0 0 .8em}
+.opt{display:flex;align-items:center;gap:.75em;width:100%;text-align:left;background:var(--tile);color:var(--text);border:2px solid transparent;border-radius:10px;padding:.75em .9em;margin:0 0 .55em;font:inherit;cursor:pointer}
+.opt:hover{background:var(--tileh)}
+.opt .r{flex:none;width:1.15em;height:1.15em;border:2.5px solid var(--text);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.opt.sel .r::after{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--text)}
+.opt .tag{margin-left:auto;font-weight:600;font-size:.85em}
+.opt.wrong{border-color:var(--red)} .opt.wrong .tag{color:var(--red)}
+.opt.right{border-color:var(--mint)} .opt.right .tag{color:var(--mint)}
+.opt:disabled{cursor:default}
+.note{display:none;border:2px solid var(--mint);background:#1a3a40;border-radius:10px;padding:.7em .9em;margin-top:.3em;line-height:1.4}
+.note b{display:block;color:var(--mint);margin-bottom:.2em}
+#panel .ft{display:flex;justify-content:space-between;align-items:center;gap:.8em;padding:.7em 1.1em .9em;border-top:1px solid var(--line)}
+#act{background:var(--mint);color:#0c1e28;border:0;border-radius:10px;padding:.7em 1.3em;font:inherit;font-weight:700;cursor:pointer}
+#act:disabled{opacity:.45;cursor:default}
+#act{margin-left:auto}
+#skip{background:none;border:2px solid var(--line);color:var(--muted);border-radius:10px;padding:.62em 1em;font:inherit;font-weight:600;cursor:pointer}#skip:hover{color:var(--text);border-color:var(--muted)}#skip[hidden]{display:none}
+#bar{display:flex;align-items:center;gap:12px;background:#101f2d;padding:8px 12px;border-radius:0 0 14px 14px;margin-top:-1px}
+#player:fullscreen + #bar{display:none}
+.cb{background:none;border:0;color:var(--text);cursor:pointer;padding:4px;display:flex}
+.cb svg{width:24px;height:24px}
+#track{position:relative;flex:1;height:22px;cursor:pointer}
+#track .rail{position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:#3a4d5c}
+#track .fill{position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:var(--mint)}
+#track .mk{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--text);background:#101f2d}
+#track .mk{padding:0;cursor:pointer}
+#track .mk.done{background:var(--mint);border-color:var(--mint);cursor:default}
+#track .mk.skipped{background:#101f2d;border-color:#f0c060}
+#track.locked{cursor:not-allowed;opacity:.6}
+#time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);white-space:nowrap}
+#time b{color:var(--text);font-weight:600}
+#score{color:var(--muted);font-size:14px;margin-top:10px}
+@media (max-width:700px){
+  #panel{position:static;width:100%;max-height:none;display:none;border-radius:0 0 14px 14px;font-size:15px}
+  #player{overflow:visible;aspect-ratio:auto}
+  #player video{aspect-ratio:16/9;height:auto}
+  #player.asking #dim{bottom:auto;height:0}
+  #time{font-size:12px}
+  #back,#mute{display:none}
+  #track .mk{width:9px;height:9px;margin-left:-4.5px;top:6.5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <p class="crumb"><a href="../">ModLab</a> · CLASS 9 SCIENCE · FORCE AND LAWS OF MOTION</p>
+  <h1>Preview: the Skip option (first 2 questions)</h1>
+  <p>NCERT Class 9 Science, Activity 6.7. The video stops at each Quick check. Skip it, or pick an answer: once you pick, the video goes on only after the correct answer.</p>
+</header>
+<main>
+  <div id="player">
+    <video id="v" src="balloon-to-moon.mp4" poster="poster.jpg" preload="auto" playsinline></video>
+    <div id="dim"></div>
+    <button id="big" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#0c1e28"/></svg></button>
+    <section id="panel" role="dialog" aria-live="polite">
+      <div class="hd">Quick check</div>
+      <div class="bd">
+        <p id="qtext"></p>
+        <div id="opts"></div>
+        <div class="note" id="hint"><b>Hint</b><span></span></div>
+        <div class="note" id="exp"><b>Correct!</b><span></span></div>
+      </div>
+      <div class="ft"><button id="skip" type="button">Skip for now</button><button id="act" disabled>Check answer</button></div>
+    </section>
+  </div>
+  <div id="bar">
+    <button class="cb" id="pp" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="ppi" d="M6 4l14 8-14 8z" fill="currentColor"/></svg></button>
+    <button class="cb" id="back" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v5h5"/><text x="8.2" y="15.5" font-size="7" fill="currentColor" stroke="none" font-family="Inter">10</text></svg></button>
+    <div id="track"><div class="rail"></div><div class="fill"></div></div>
+    <span id="time"><b>0:00</b> / 0:00</span>
+    <button class="cb" id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+    <button class="cb" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div id="score"></div>
+</main>
+<script>
+const QS=[{"t": 30.833, "q": "Air will escape to the right. Which way will the balloon move?", "opts": ["Left", "Right", "It will remain still"], "ans": 0, "hint": "The air is pushed out to the right. Which way is the balloon pushed back?", "exp": "The balloon moves left, opposite to the escaping air."}, {"t": 64.917, "q": "Why don’t these equal and opposite forces cancel each other?", "opts": ["One is larger", "They act on different objects", "They happen at different times"], "ans": 1, "hint": "Look at which object each arrow acts on.", "exp": "One force acts on the air, the other acts on the balloon. Forces cancel only when they act on the same object."}];
+const v=document.getElementById('v'),P=document.getElementById('player'),panel=document.getElementById('panel');
+const qtext=document.getElementById('qtext'),opts=document.getElementById('opts'),act=document.getElementById('act'),skip=document.getElementById('skip');
+const hint=document.getElementById('hint'),exp=document.getElementById('exp');
+const track=document.getElementById('track'),fill=track.querySelector('.fill');
+// status per question: '' not reached, 'skip' skipped, 'done' answered correctly
+const ST=QS.map(()=>'');
+let ci=-1,cur=null,sel=-1,state='pick',tries=0,firstTry=0,last=0,ignoreSeek=false;
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+// locked = a question is open and the learner has already chosen an answer
+const locked=()=>cur&&(sel>=0||tries>0);
+function ask(i){
+  ci=i;cur=QS[i];sel=-1;state='pick';tries=0;
+  v.pause();P.classList.add('asking');
+  qtext.textContent=cur.q;opts.innerHTML='';hint.style.display='none';exp.style.display='none';
+  cur.opts.forEach((t,k)=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<span class="r"></span><span></span><span class="tag"></span>';b.children[1].textContent=t;b.onclick=()=>pick(k);opts.appendChild(b)});
+  act.textContent='Check answer';act.disabled=true;skip.hidden=false;
+  setTimeout(()=>opts.firstChild.focus({preventScroll:true}),50);draw();
+}
+function close(){P.classList.remove('asking');cur=null;ci=-1;drawMarks();draw()}
+function pick(k){if(state!=='pick')return;sel=k;skip.hidden=true;[...opts.children].forEach((b,j)=>b.classList.toggle('sel',j===k));act.disabled=false;draw()}
+skip.onclick=()=>{if(locked())return;ST[ci]=ST[ci]||'skip';const t=cur.t;close();last=t+0.01;v.play()};
+act.onclick=()=>{
+  if(state==='pick'){
+    if(sel<0)return;tries++;const b=opts.children[sel];
+    [...opts.children].forEach(x=>x.disabled=true);
+    if(sel===cur.ans){b.classList.add('right');b.querySelector('.tag').textContent='Correct';exp.querySelector('span').textContent=cur.exp;exp.style.display='block';hint.style.display='none';state='done';act.textContent='Continue';if(tries===1)firstTry++;ST[ci]='done'}
+    else{b.classList.add('wrong');b.querySelector('.tag').textContent='Not quite';hint.querySelector('span').textContent=cur.hint;hint.style.display='block';state='retry';act.textContent='Try again'}
+  }else if(state==='retry'){
+    state='pick';sel=-1;act.textContent='Check answer';act.disabled=true;draw();
+    [...opts.children].forEach(x=>{x.disabled=false;x.classList.remove('sel','wrong');x.querySelector('.tag').textContent=''});
+  }else if(state==='done'){
+    // carry straight on from where the video stopped: no seek, so no reload delay
+    const t=cur.t;close();last=Math.max(v.currentTime,t)+0.01;v.play();
+  }
+};
+// stop at a question only when normal playback runs through its moment
+function watch(){
+  if(cur||v.paused||v.seeking)return;const now=v.currentTime;
+  for(let i=0;i<QS.length;i++){if(ST[i]!=='done'&&last<QS[i].t&&now>=QS[i].t-0.02){last=now;ask(i);return}}
+  last=now;
+}
+if('requestVideoFrameCallback' in HTMLVideoElement.prototype){const f=()=>{watch();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+v.addEventListener('timeupdate',()=>{watch();draw()});
+// any seek moves the "last seen" point, so jumping over a question doesn't open it
+v.addEventListener('seeked',()=>{last=v.currentTime;draw()});
+function seekTo(t){
+  if(locked())return;
+  if(cur){ST[ci]=ST[ci]||'skip';close()}
+  last=t;v.currentTime=t;
+}
+v.addEventListener('play',()=>{if(cur){v.pause();return}document.getElementById('big').style.display='none';document.getElementById('ppi').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z')});
+v.addEventListener('pause',()=>document.getElementById('ppi').setAttribute('d','M6 4l14 8-14 8z'));
+v.addEventListener('ended',()=>{const s=ST.filter(x=>x==='skip').length;document.getElementById('score').textContent='Lesson complete. Correct on the first try: '+firstTry+' of '+QS.length+'.'+(s?' Skipped: '+s+'. Tap an empty dot to try those.':'')});
+v.addEventListener('loadedmetadata',()=>{drawMarks();draw()});
+const toggle=()=>{if(cur)return;v.paused?v.play():v.pause()};
+document.getElementById('big').onclick=toggle;document.getElementById('pp').onclick=toggle;v.onclick=toggle;
+document.getElementById('back').onclick=()=>{if(!locked())seekTo(Math.max(0,v.currentTime-10))};
+document.getElementById('mute').onclick=()=>{v.muted=!v.muted;document.getElementById('wave').style.display=v.muted?'none':''};
+document.getElementById('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():(P.requestFullscreen||P.webkitRequestFullscreen).call(P)};
+let drag=false;
+function tAt(e){const r=track.getBoundingClientRect();return Math.min(v.duration,Math.max(0,(e.clientX-r.left)/r.width*v.duration))}
+track.addEventListener('pointerdown',e=>{if(locked()||!v.duration||e.target.classList.contains('mk'))return;drag=true;track.setPointerCapture(e.pointerId);seekTo(tAt(e))});
+track.addEventListener('pointermove',e=>{if(drag)seekTo(tAt(e))});
+track.addEventListener('pointerup',()=>{drag=false});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}});
+function drawMarks(){track.querySelectorAll('.mk').forEach(m=>m.remove());if(!v.duration)return;QS.forEach((q,i)=>{const m=document.createElement('button');m.className='mk'+(ST[i]==='done'?' done':ST[i]==='skip'?' skipped':'');m.style.left=(q.t/v.duration*100)+'%';m.title=(ST[i]==='done'?'Answered: ':ST[i]==='skip'?'Skipped, tap to answer: ':'')+'Quick check '+(i+1);m.setAttribute('aria-label',m.title);m.onclick=e=>{e.stopPropagation();if(locked()||ST[i]==='done')return;if(cur)close();v.pause();last=q.t;v.currentTime=q.t;ask(i)};track.appendChild(m)})}
+function draw(){const d=v.duration||1;fill.style.width=(v.currentTime/d*100)+'%';track.classList.toggle('locked',!!locked());document.getElementById('time').innerHTML='<b>'+fmt(v.currentTime)+'</b> / '+fmt(v.duration)}
+</script>
+</body>
+</html>
