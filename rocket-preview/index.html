@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preview: skip option · Balloon to Moon</title>
+<title>Preview: Skip option · Balloon to Moon</title>
 <meta name="theme-color" content="#0b1724">
 <style>
 :root{--bg:#0b1724;--navy:#132534;--tile:#1e3446;--tileh:#27445a;--line:#324859;--mint:#86e2c4;--text:#ecf2f6;--muted:#9fb3c2;--red:#f07878}
@@ -70,7 +70,7 @@ video{width:100%;height:100%;display:block;background:#000}
 <body>
 <header>
   <p class="crumb"><a href="../">ModLab</a> · CLASS 9 SCIENCE · FORCE AND LAWS OF MOTION</p>
-  <h1>Preview: the Skip option (first 2 questions)</h1>
+  <h1>Preview: full lesson with the Skip option</h1>
   <p>NCERT Class 9 Science, Activity 6.7. The video stops at each Quick check. Skip it, or pick an answer: once you pick, the video goes on only after the correct answer.</p>
 </header>
 <main>
@@ -100,7 +100,7 @@ video{width:100%;height:100%;display:block;background:#000}
   <div id="score"></div>
 </main>
 <script>
-const QS=[{"t": 30.833, "q": "Air will escape to the right. Which way will the balloon move?", "opts": ["Left", "Right", "It will remain still"], "ans": 0, "hint": "The air is pushed out to the right. Which way is the balloon pushed back?", "exp": "The balloon moves left, opposite to the escaping air.", "r": 35.37}, {"t": 64.917, "q": "Why don’t these equal and opposite forces cancel each other?", "opts": ["One is larger", "They act on different objects", "They happen at different times"], "ans": 1, "hint": "Look at which object each arrow acts on.", "exp": "One force acts on the air, the other acts on the balloon. Forces cancel only when they act on the same object.", "r": 69.33}];
+const QS=[{"t": 30.833, "q": "Air will escape to the right. Which way will the balloon move?", "opts": ["Left", "Right", "It will remain still"], "ans": 0, "hint": "The air is pushed out to the right. Which way is the balloon pushed back?", "exp": "The balloon moves left, opposite to the escaping air.", "r": 35.37}, {"t": 64.917, "q": "Why don’t these equal and opposite forces cancel each other?", "opts": ["One is larger", "They act on different objects", "They happen at different times"], "ans": 1, "hint": "Look at which object each arrow acts on.", "exp": "One force acts on the air, the other acts on the balloon. Forces cancel only when they act on the same object.", "r": 69.33}, {"t": 116.458, "q": "What produces the rocket’s upward thrust?", "opts": ["Exhaust gases pushing back on the rocket", "Surrounding air lifting the rocket", "The Moon pulling the rocket upward"], "ans": 0, "hint": "The rocket pushes the hot gases down. What do the gases do back to the rocket?", "exp": "The rocket pushes the gases down, and the gases push the rocket up.", "r": 121.0}, {"t": 165.75, "q": "For a rocket at rest to lift off, thrust must be…", "opts": ["Smaller than weight", "Equal to weight", "Greater than weight"], "ans": 2, "hint": "Compare the upward thrust arrow with the downward weight arrow.", "exp": "Only when thrust is greater than weight is there an upward net force.", "r": 170.21}, {"t": 202.375, "q": "What happens when the engine switches off in this scene?", "opts": ["The spacecraft stops immediately", "It gradually stops", "It continues at constant velocity"], "ans": 2, "hint": "Is anything pushing or pulling the spacecraft once the engine is off?", "exp": "With no net external force, nothing changes its velocity.", "r": 206.83}, {"t": 239.917, "q": "How can the rocket turn round in space, where there is no air to push against?", "opts": ["Fire small thrusters that push gas out", "Wait for it to turn by itself", "Switch off all systems"], "ans": 0, "hint": "Something has to push the rocket. What can the rocket push out?", "exp": "Each thruster pushes gas out, and the gas pushes the rocket the other way. Thrusters at the nose and tail pushing opposite ways turn it round.", "r": 244.37}, {"t": 267.5, "q": "The rocket is falling fast towards the Moon. To land gently, the engine’s thrust must be…", "opts": ["Less than its weight", "Equal to its weight", "More than its weight"], "ans": 2, "hint": "To slow a falling rocket, the net force must point up. Compare thrust with weight.", "exp": "Only when thrust is more than weight is the net force upward, opposite to the motion, so the rocket slows down.", "r": 272.37}, {"t": 289.083, "q": "The rocket is moving down but slowing. Its net force points…", "opts": ["Downward", "Upward", "There is no net force"], "ans": 1, "hint": "To slow down a downward motion, which way must the push be?", "exp": "Slowing a downward motion needs an upward net force.", "r": 293.54}];
 // r = where the narration resumes; the few silent seconds after each question are skipped
 const v=document.getElementById('v'),P=document.getElementById('player'),panel=document.getElementById('panel');
 const qtext=document.getElementById('qtext'),opts=document.getElementById('opts'),act=document.getElementById('act'),skip=document.getElementById('skip');
