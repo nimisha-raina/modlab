@@ -36,9 +36,11 @@ video{width:100%;height:100%;display:block;background:#000}
 .opt:disabled{cursor:default}
 .note{display:none;border:2px solid var(--mint);background:#1a3a40;border-radius:10px;padding:.7em .9em;margin-top:.3em;line-height:1.4}
 .note b{display:block;color:var(--mint);margin-bottom:.2em}
-#panel .ft{display:flex;justify-content:flex-end;padding:.7em 1.1em .9em;border-top:1px solid var(--line)}
+#panel .ft{display:flex;justify-content:space-between;align-items:center;gap:.8em;padding:.7em 1.1em .9em;border-top:1px solid var(--line)}
 #act{background:var(--mint);color:#0c1e28;border:0;border-radius:10px;padding:.7em 1.3em;font:inherit;font-weight:700;cursor:pointer}
 #act:disabled{opacity:.45;cursor:default}
+#act{margin-left:auto}
+#skip{background:none;border:2px solid var(--line);color:var(--muted);border-radius:10px;padding:.62em 1em;font:inherit;font-weight:600;cursor:pointer}#skip:hover{color:var(--text);border-color:var(--muted)}#skip[hidden]{display:none}
 #bar{display:flex;align-items:center;gap:12px;background:#101f2d;padding:8px 12px;border-radius:0 0 14px 14px;margin-top:-1px}
 #player:fullscreen + #bar{display:none}
 .cb{background:none;border:0;color:var(--text);cursor:pointer;padding:4px;display:flex}
@@ -46,9 +48,11 @@ video{width:100%;height:100%;display:block;background:#000}
 #track{position:relative;flex:1;height:22px;cursor:pointer}
 #track .rail{position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:#3a4d5c}
 #track .fill{position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:var(--mint)}
-#track .lim{position:absolute;top:9px;height:4px;background:#556b7a;border-radius:2px}
 #track .mk{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--text);background:#101f2d}
-#track .mk.done{background:var(--mint);border-color:var(--mint)}
+#track .mk{padding:0;cursor:pointer}
+#track .mk.done{background:var(--mint);border-color:var(--mint);cursor:default}
+#track .mk.skipped{background:#101f2d;border-color:#f0c060}
+#track.locked{cursor:not-allowed;opacity:.6}
 #time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);white-space:nowrap}
 #time b{color:var(--text);font-weight:600}
 #score{color:var(--muted);font-size:14px;margin-top:10px}
@@ -67,7 +71,7 @@ video{width:100%;height:100%;display:block;background:#000}
 <header>
   <p class="crumb"><a href="../">ModLab</a> · CLASS 9 SCIENCE · FORCE AND LAWS OF MOTION</p>
   <h1>From Balloon to Moon: Newton's laws of motion</h1>
-  <p>NCERT Class 9 Science, Activity 6.7. The video stops at each Quick check and goes on once you choose the correct answer.</p>
+  <p>NCERT Class 9 Science, Activity 6.7. The video stops at each Quick check. Skip it, or pick an answer: once you pick, the video goes on only after the correct answer.</p>
 </header>
 <main>
   <div id="player">
@@ -82,13 +86,13 @@ video{width:100%;height:100%;display:block;background:#000}
         <div class="note" id="hint"><b>Hint</b><span></span></div>
         <div class="note" id="exp"><b>Correct!</b><span></span></div>
       </div>
-      <div class="ft"><button id="act" disabled>Check answer</button></div>
+      <div class="ft"><button id="skip" type="button">Skip for now</button><button id="act" disabled>Check answer</button></div>
     </section>
   </div>
   <div id="bar">
     <button class="cb" id="pp" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="ppi" d="M6 4l14 8-14 8z" fill="currentColor"/></svg></button>
     <button class="cb" id="back" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v5h5"/><text x="8.2" y="15.5" font-size="7" fill="currentColor" stroke="none" font-family="Inter">10</text></svg></button>
-    <div id="track"><div class="rail"></div><div class="lim"></div><div class="fill"></div></div>
+    <div id="track"><div class="rail"></div><div class="fill"></div></div>
     <span id="time"><b>0:00</b> / 0:00</span>
     <button class="cb" id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
     <button class="cb" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -96,54 +100,76 @@ video{width:100%;height:100%;display:block;background:#000}
   <div id="score"></div>
 </main>
 <script>
-const QS=[{"t": 30.833, "q": "Air will escape to the right. Which way will the balloon move?", "opts": ["Left", "Right", "It will remain still"], "ans": 0, "hint": "The air is pushed out to the right. Which way is the balloon pushed back?", "exp": "The balloon moves left, opposite to the escaping air."}, {"t": 64.917, "q": "Why don’t these equal and opposite forces cancel each other?", "opts": ["One is larger", "They act on different objects", "They happen at different times"], "ans": 1, "hint": "Look at which object each arrow acts on.", "exp": "One force acts on the air, the other acts on the balloon. Forces cancel only when they act on the same object."}, {"t": 116.458, "q": "What produces the rocket’s upward thrust?", "opts": ["Exhaust gases pushing back on the rocket", "Surrounding air lifting the rocket", "The Moon pulling the rocket upward"], "ans": 0, "hint": "The rocket pushes the hot gases down. What do the gases do back to the rocket?", "exp": "The rocket pushes the gases down, and the gases push the rocket up."}, {"t": 165.75, "q": "For a rocket at rest to lift off, thrust must be…", "opts": ["Smaller than weight", "Equal to weight", "Greater than weight"], "ans": 2, "hint": "Compare the upward thrust arrow with the downward weight arrow.", "exp": "Only when thrust is greater than weight is there an upward net force."}, {"t": 202.375, "q": "What happens when the engine switches off in this scene?", "opts": ["The spacecraft stops immediately", "It gradually stops", "It continues at constant velocity"], "ans": 2, "hint": "Is anything pushing or pulling the spacecraft once the engine is off?", "exp": "With no net external force, nothing changes its velocity."}, {"t": 239.917, "q": "How can the rocket turn round in space, where there is no air to push against?", "opts": ["Fire small thrusters that push gas out", "Wait for it to turn by itself", "Switch off all systems"], "ans": 0, "hint": "Something has to push the rocket. What can the rocket push out?", "exp": "Each thruster pushes gas out, and the gas pushes the rocket the other way. Thrusters at the nose and tail pushing opposite ways turn it round."}, {"t": 267.5, "q": "The rocket is falling fast towards the Moon. To land gently, the engine’s thrust must be…", "opts": ["Less than its weight", "Equal to its weight", "More than its weight"], "ans": 2, "hint": "To slow a falling rocket, the net force must point up. Compare thrust with weight.", "exp": "Only when thrust is more than weight is the net force upward, opposite to the motion, so the rocket slows down."}, {"t": 289.083, "q": "The rocket is moving down but slowing. Its net force points…", "opts": ["Downward", "Upward", "There is no net force"], "ans": 1, "hint": "To slow down a downward motion, which way must the push be?", "exp": "Slowing a downward motion needs an upward net force."}];
+const QS=[{"t": 30.833, "q": "Air will escape to the right. Which way will the balloon move?", "opts": ["Left", "Right", "It will remain still"], "ans": 0, "hint": "The air is pushed out to the right. Which way is the balloon pushed back?", "exp": "The balloon moves left, opposite to the escaping air.", "r": 35.37}, {"t": 64.917, "q": "Why don’t these equal and opposite forces cancel each other?", "opts": ["One is larger", "They act on different objects", "They happen at different times"], "ans": 1, "hint": "Look at which object each arrow acts on.", "exp": "One force acts on the air, the other acts on the balloon. Forces cancel only when they act on the same object.", "r": 69.33}, {"t": 116.458, "q": "What produces the rocket’s upward thrust?", "opts": ["Exhaust gases pushing back on the rocket", "Surrounding air lifting the rocket", "The Moon pulling the rocket upward"], "ans": 0, "hint": "The rocket pushes the hot gases down. What do the gases do back to the rocket?", "exp": "The rocket pushes the gases down, and the gases push the rocket up.", "r": 121.0}, {"t": 165.75, "q": "For a rocket at rest to lift off, thrust must be…", "opts": ["Smaller than weight", "Equal to weight", "Greater than weight"], "ans": 2, "hint": "Compare the upward thrust arrow with the downward weight arrow.", "exp": "Only when thrust is greater than weight is there an upward net force.", "r": 170.21}, {"t": 202.375, "q": "What happens when the engine switches off in this scene?", "opts": ["The spacecraft stops immediately", "It gradually stops", "It continues at constant velocity"], "ans": 2, "hint": "Is anything pushing or pulling the spacecraft once the engine is off?", "exp": "With no net external force, nothing changes its velocity.", "r": 206.83}, {"t": 239.917, "q": "How can the rocket turn round in space, where there is no air to push against?", "opts": ["Fire small thrusters that push gas out", "Wait for it to turn by itself", "Switch off all systems"], "ans": 0, "hint": "Something has to push the rocket. What can the rocket push out?", "exp": "Each thruster pushes gas out, and the gas pushes the rocket the other way. Thrusters at the nose and tail pushing opposite ways turn it round.", "r": 244.37}, {"t": 267.5, "q": "The rocket is falling fast towards the Moon. To land gently, the engine’s thrust must be…", "opts": ["Less than its weight", "Equal to its weight", "More than its weight"], "ans": 2, "hint": "To slow a falling rocket, the net force must point up. Compare thrust with weight.", "exp": "Only when thrust is more than weight is the net force upward, opposite to the motion, so the rocket slows down.", "r": 272.37}, {"t": 289.083, "q": "The rocket is moving down but slowing. Its net force points…", "opts": ["Downward", "Upward", "There is no net force"], "ans": 1, "hint": "To slow down a downward motion, which way must the push be?", "exp": "Slowing a downward motion needs an upward net force.", "r": 293.54}];
+// r = where the narration resumes; the few silent seconds after each question are skipped
 const v=document.getElementById('v'),P=document.getElementById('player'),panel=document.getElementById('panel');
-const qtext=document.getElementById('qtext'),opts=document.getElementById('opts'),act=document.getElementById('act');
+const qtext=document.getElementById('qtext'),opts=document.getElementById('opts'),act=document.getElementById('act'),skip=document.getElementById('skip');
 const hint=document.getElementById('hint'),exp=document.getElementById('exp');
-const track=document.getElementById('track'),fill=track.querySelector('.fill'),lim=track.querySelector('.lim');
-let next=0,cur=null,sel=-1,state='pick',tries=0,firstTry=0;
-const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-// furthest point the learner may reach: the next unanswered question
-const limit=()=>next<QS.length?QS[next].t:Infinity;
+const track=document.getElementById('track'),fill=track.querySelector('.fill');
+// status per question: '' not reached, 'skip' skipped, 'done' answered correctly
+const ST=QS.map(()=>'');
+let ci=-1,cur=null,sel=-1,state='pick',tries=0,firstTry=0,last=0,ignoreSeek=false;
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+// locked = a question is open and the learner has already chosen an answer
+const locked=()=>cur&&(sel>=0||tries>0);
 function ask(i){
-  cur=QS[i];sel=-1;state='pick';tries=0;
-  v.pause();v.currentTime=cur.t;P.classList.add('asking');
+  ci=i;cur=QS[i];sel=-1;state='pick';tries=0;
+  v.pause();P.classList.add('asking');
   qtext.textContent=cur.q;opts.innerHTML='';hint.style.display='none';exp.style.display='none';
   cur.opts.forEach((t,k)=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<span class="r"></span><span></span><span class="tag"></span>';b.children[1].textContent=t;b.onclick=()=>pick(k);opts.appendChild(b)});
-  act.textContent='Check answer';act.disabled=true;setTimeout(()=>opts.firstChild.focus({preventScroll:true}),50);
+  act.textContent='Check answer';act.disabled=true;skip.hidden=false;
+  setTimeout(()=>opts.firstChild.focus({preventScroll:true}),50);draw();
 }
-function pick(k){if(state!=='pick')return;sel=k;[...opts.children].forEach((b,j)=>b.classList.toggle('sel',j===k));act.disabled=false}
+function close(){P.classList.remove('asking');cur=null;ci=-1;drawMarks();draw()}
+function pick(k){if(state!=='pick')return;sel=k;skip.hidden=true;[...opts.children].forEach((b,j)=>b.classList.toggle('sel',j===k));act.disabled=false;draw()}
+skip.onclick=()=>{if(locked())return;ST[ci]=ST[ci]||'skip';const r=cur.r;close();last=r;v.currentTime=r;v.play()};
 act.onclick=()=>{
   if(state==='pick'){
     if(sel<0)return;tries++;const b=opts.children[sel];
     [...opts.children].forEach(x=>x.disabled=true);
-    if(sel===cur.ans){b.classList.add('right');b.querySelector('.tag').textContent='Correct';exp.querySelector('span').textContent=cur.exp;exp.style.display='block';hint.style.display='none';state='done';act.textContent='Continue';if(tries===1)firstTry++}
+    if(sel===cur.ans){b.classList.add('right');b.querySelector('.tag').textContent='Correct';exp.querySelector('span').textContent=cur.exp;exp.style.display='block';hint.style.display='none';state='done';act.textContent='Continue';if(tries===1)firstTry++;ST[ci]='done';last=cur.r;v.currentTime=cur.r}
     else{b.classList.add('wrong');b.querySelector('.tag').textContent='Not quite';hint.querySelector('span').textContent=cur.hint;hint.style.display='block';state='retry';act.textContent='Try again'}
   }else if(state==='retry'){
-    state='pick';sel=-1;act.textContent='Check answer';act.disabled=true;
+    state='pick';sel=-1;act.textContent='Check answer';act.disabled=true;draw();
     [...opts.children].forEach(x=>{x.disabled=false;x.classList.remove('sel','wrong');x.querySelector('.tag').textContent=''});
   }else if(state==='done'){
-    P.classList.remove('asking');next++;cur=null;drawMarks();v.currentTime=Math.max(v.currentTime,QS[next-1].t+0.05);v.play();
+    // carry straight on from where the video stopped: no seek, so no reload delay
+    // the video was already moved to the resume point while the answer was shown, so it starts at once
+    close();last=v.currentTime;v.play();
   }
 };
-// stop exactly at each question
-function watch(){if(!cur&&v.currentTime>=limit()-0.02){ask(next)}}
+// stop at a question only when normal playback runs through its moment
+function watch(){
+  if(cur||v.paused||v.seeking)return;const now=v.currentTime;
+  for(let i=0;i<QS.length;i++){if(ST[i]!=='done'&&last<QS[i].t&&now>=QS[i].t-0.02){last=now;ask(i);return}}
+  last=now;
+}
 if('requestVideoFrameCallback' in HTMLVideoElement.prototype){const f=()=>{watch();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
 v.addEventListener('timeupdate',()=>{watch();draw()});
-v.addEventListener('seeking',()=>{if(!cur&&v.currentTime>limit())v.currentTime=limit()});
+// any seek moves the "last seen" point, so jumping over a question doesn't open it
+v.addEventListener('seeked',()=>{last=v.currentTime;draw()});
+function seekTo(t){
+  if(locked())return;
+  if(cur){ST[ci]=ST[ci]||'skip';close()}
+  last=t;v.currentTime=t;
+}
 v.addEventListener('play',()=>{if(cur){v.pause();return}document.getElementById('big').style.display='none';document.getElementById('ppi').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z')});
 v.addEventListener('pause',()=>document.getElementById('ppi').setAttribute('d','M6 4l14 8-14 8z'));
-v.addEventListener('ended',()=>{document.getElementById('score').textContent='Lesson complete. Correct on the first try: '+firstTry+' of '+QS.length+'.'});
+v.addEventListener('ended',()=>{const s=ST.filter(x=>x==='skip').length;document.getElementById('score').textContent='Lesson complete. Correct on the first try: '+firstTry+' of '+QS.length+'.'+(s?' Skipped: '+s+'. Tap an empty dot to try those.':'')});
 v.addEventListener('loadedmetadata',()=>{drawMarks();draw()});
 const toggle=()=>{if(cur)return;v.paused?v.play():v.pause()};
 document.getElementById('big').onclick=toggle;document.getElementById('pp').onclick=toggle;v.onclick=toggle;
-document.getElementById('back').onclick=()=>{if(!cur)v.currentTime=Math.max(0,v.currentTime-10)};
+document.getElementById('back').onclick=()=>{if(!locked())seekTo(Math.max(0,v.currentTime-10))};
 document.getElementById('mute').onclick=()=>{v.muted=!v.muted;document.getElementById('wave').style.display=v.muted?'none':''};
 document.getElementById('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():(P.requestFullscreen||P.webkitRequestFullscreen).call(P)};
-track.onclick=e=>{if(cur||!v.duration)return;const r=track.getBoundingClientRect();v.currentTime=Math.min(limit(),Math.max(0,(e.clientX-r.left)/r.width*v.duration))};
+let drag=false;
+function tAt(e){const r=track.getBoundingClientRect();return Math.min(v.duration,Math.max(0,(e.clientX-r.left)/r.width*v.duration))}
+track.addEventListener('pointerdown',e=>{if(locked()||!v.duration||e.target.classList.contains('mk'))return;drag=true;track.setPointerCapture(e.pointerId);seekTo(tAt(e))});
+track.addEventListener('pointermove',e=>{if(drag)seekTo(tAt(e))});
+track.addEventListener('pointerup',()=>{drag=false});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}});
-function drawMarks(){track.querySelectorAll('.mk').forEach(m=>m.remove());if(!v.duration)return;QS.forEach((q,i)=>{const m=document.createElement('div');m.className='mk'+(i<next?' done':'');m.style.left=(q.t/v.duration*100)+'%';m.title='Quick check '+(i+1);track.appendChild(m)})}
-function draw(){const d=v.duration||1;fill.style.width=(v.currentTime/d*100)+'%';const L=Math.min(limit(),d);lim.style.width=(L/d*100)+'%';document.getElementById('time').innerHTML='<b>'+fmt(v.currentTime)+'</b> / '+fmt(v.duration||0)}
+function drawMarks(){track.querySelectorAll('.mk').forEach(m=>m.remove());if(!v.duration)return;QS.forEach((q,i)=>{const m=document.createElement('button');m.className='mk'+(ST[i]==='done'?' done':ST[i]==='skip'?' skipped':'');m.style.left=(q.t/v.duration*100)+'%';m.title=(ST[i]==='done'?'Answered: ':ST[i]==='skip'?'Skipped, tap to answer: ':'')+'Quick check '+(i+1);m.setAttribute('aria-label',m.title);m.onclick=e=>{e.stopPropagation();if(locked()||ST[i]==='done')return;if(cur)close();v.pause();last=q.t;v.currentTime=q.t;ask(i)};track.appendChild(m)})}
+function draw(){const d=v.duration||1;fill.style.width=(v.currentTime/d*100)+'%';track.classList.toggle('locked',!!locked());document.getElementById('time').innerHTML='<b>'+fmt(v.currentTime)+'</b> / '+fmt(v.duration)}
 </script>
 </body>
 </html>
