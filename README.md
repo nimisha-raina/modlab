@@ -29,7 +29,8 @@ The earlier fixed-view review and frozen Case 1 remain preserved.
 
 ## Public student lesson
 
-[Open the student lesson](https://nimisha-raina.github.io/modlab/) or
+[Open the student lesson](https://nimisha-raina.github.io/modlab/),
+[the Class 9 Balloon to Moon lesson](https://nimisha-raina.github.io/modlab/rocket/) or
 [the English/हिंदी coil chapter](https://nimisha-raina.github.io/modlab/coils/).
 Share the link or the [printable QR image](student-lesson/dist/share/lesson-qr.png)
 ([SVG version](student-lesson/dist/share/lesson-qr.svg)). Students can watch and
