@@ -100,7 +100,8 @@ video{width:100%;height:100%;display:block;background:#000}
   <div id="score"></div>
 </main>
 <script>
-const QS=[{"t": 30.833, "q": "Air will escape to the right. Which way will the balloon move?", "opts": ["Left", "Right", "It will remain still"], "ans": 0, "hint": "The air is pushed out to the right. Which way is the balloon pushed back?", "exp": "The balloon moves left, opposite to the escaping air."}, {"t": 64.917, "q": "Why don’t these equal and opposite forces cancel each other?", "opts": ["One is larger", "They act on different objects", "They happen at different times"], "ans": 1, "hint": "Look at which object each arrow acts on.", "exp": "One force acts on the air, the other acts on the balloon. Forces cancel only when they act on the same object."}];
+const QS=[{"t": 30.833, "q": "Air will escape to the right. Which way will the balloon move?", "opts": ["Left", "Right", "It will remain still"], "ans": 0, "hint": "The air is pushed out to the right. Which way is the balloon pushed back?", "exp": "The balloon moves left, opposite to the escaping air.", "r": 35.37}, {"t": 64.917, "q": "Why don’t these equal and opposite forces cancel each other?", "opts": ["One is larger", "They act on different objects", "They happen at different times"], "ans": 1, "hint": "Look at which object each arrow acts on.", "exp": "One force acts on the air, the other acts on the balloon. Forces cancel only when they act on the same object.", "r": 69.33}];
+// r = where the narration resumes; the few silent seconds after each question are skipped
 const v=document.getElementById('v'),P=document.getElementById('player'),panel=document.getElementById('panel');
 const qtext=document.getElementById('qtext'),opts=document.getElementById('opts'),act=document.getElementById('act'),skip=document.getElementById('skip');
 const hint=document.getElementById('hint'),exp=document.getElementById('exp');
@@ -121,19 +122,20 @@ function ask(i){
 }
 function close(){P.classList.remove('asking');cur=null;ci=-1;drawMarks();draw()}
 function pick(k){if(state!=='pick')return;sel=k;skip.hidden=true;[...opts.children].forEach((b,j)=>b.classList.toggle('sel',j===k));act.disabled=false;draw()}
-skip.onclick=()=>{if(locked())return;ST[ci]=ST[ci]||'skip';const t=cur.t;close();last=t+0.01;v.play()};
+skip.onclick=()=>{if(locked())return;ST[ci]=ST[ci]||'skip';const r=cur.r;close();last=r;v.currentTime=r;v.play()};
 act.onclick=()=>{
   if(state==='pick'){
     if(sel<0)return;tries++;const b=opts.children[sel];
     [...opts.children].forEach(x=>x.disabled=true);
-    if(sel===cur.ans){b.classList.add('right');b.querySelector('.tag').textContent='Correct';exp.querySelector('span').textContent=cur.exp;exp.style.display='block';hint.style.display='none';state='done';act.textContent='Continue';if(tries===1)firstTry++;ST[ci]='done'}
+    if(sel===cur.ans){b.classList.add('right');b.querySelector('.tag').textContent='Correct';exp.querySelector('span').textContent=cur.exp;exp.style.display='block';hint.style.display='none';state='done';act.textContent='Continue';if(tries===1)firstTry++;ST[ci]='done';last=cur.r;v.currentTime=cur.r}
     else{b.classList.add('wrong');b.querySelector('.tag').textContent='Not quite';hint.querySelector('span').textContent=cur.hint;hint.style.display='block';state='retry';act.textContent='Try again'}
   }else if(state==='retry'){
     state='pick';sel=-1;act.textContent='Check answer';act.disabled=true;draw();
     [...opts.children].forEach(x=>{x.disabled=false;x.classList.remove('sel','wrong');x.querySelector('.tag').textContent=''});
   }else if(state==='done'){
     // carry straight on from where the video stopped: no seek, so no reload delay
-    const t=cur.t;close();last=Math.max(v.currentTime,t)+0.01;v.play();
+    // the video was already moved to the resume point while the answer was shown, so it starts at once
+    close();last=v.currentTime;v.play();
   }
 };
 // stop at a question only when normal playback runs through its moment
